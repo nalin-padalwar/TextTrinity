@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextTrinity - AI-Powered NLP Processing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-gradient: linear-gradient(135deg, #434343 0%, #000000 100%);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .main-header h1 {
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .main-header .lead {
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .config-card, .input-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .config-card:hover, .input-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .task-checkbox {
+            transform: scale(1.2);
+            margin-right: 0.75rem;
+        }
+        
+        .task-label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+        }
+        
+        .task-label:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .task-label.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+        
+        .confidence-slider {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(to right, #dc3545 0%, #ffc107 50%, #28a745 100%);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .confidence-slider:hover {
+            transform: scaleY(1.2);
+        }
+        
+        .confidence-value {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .process-btn {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 25px;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(17, 153, 142, 0.3);
+        }
+        
+        .process-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(17, 153, 142, 0.4);
+            color: white;
+        }
+        
+        .process-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .processing-indicator {
+            display: none;
+            background: var(--info-gradient);
+            color: white;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-top: 1rem;
+        }
+        
+        .task-card {
+            background: rgba(255,255,255,0.95);
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .task-card .card-header {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.25rem;
+        }
+        
+        .confidence-badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .metrics-card {
+            background: var(--dark-gradient);
+            color: white;
+            border-radius: 20px;
+            border: none;
+        }
+        
+        .tab-content {
+            background: rgba(255,255,255,0.95);
+            border-radius: 0 20px 20px 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tabs {
+            border: none;
+            margin-bottom: 0;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            border-radius: 20px 20px 0 0;
+            background: rgba(255,255,255,0.7);
+            color: #666;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            margin-right: 0.25rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+        
+        .log-entry {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85em;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .log-entry:hover {
+            transform: translateX(5px);
+        }
+        
+        .log-info { 
+            background: linear-gradient(135deg, rgba(23, 162, 184, 0.1), rgba(23, 162, 184, 0.05));
+            border-left: 4px solid #17a2b8; 
+        }
+        .log-warning { 
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05));
+            border-left: 4px solid #ffc107; 
+        }
+        .log-error { 
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0.05));
+            border-left: 4px solid #dc3545; 
+        }
+        
+        .entity-badge {
+            font-size: 0.8rem;
+            margin: 0.25rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .entity-badge:hover {
+            transform: scale(1.05);
+        }
+        
+        .sentiment-positive { 
+            color: #28a745;
+            text-shadow: 0 0 10px rgba(40, 167, 69, 0.3);
+        }
+        .sentiment-negative { 
+            color: #dc3545;
+            text-shadow: 0 0 10px rgba(220, 53, 69, 0.3);
+        }
+        .sentiment-neutral { 
+            color: #ffc107;
+            text-shadow: 0 0 10px rgba(255, 193, 7, 0.3);
+        }
+        
+        .language-select {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .language-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .input-textarea {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+        
+        .input-textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .progress-custom {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.3);
+            overflow: hidden;
+        }
+        
+        .progress-bar-custom {
+            height: 100%;
+            border-radius: 4px;
+            transition: all 0.6s ease;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <div class="main-header">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="display-4 mb-2 floating">
+                    <i class="fas fa-brain me-3"></i>
+                    TextTrinity
+                </h1>
+                <p class="lead">
+                    Advanced AI-powered text analysis with intelligent model fallbacks
+                </p>
+                <div class="mt-3">
+                    <span class="badge bg-light text-dark me-2">Summarization</span>
+                    <span class="badge bg-light text-dark me-2">Generation</span>
+                    <span class="badge bg-light text-dark me-2">Translation</span>
+                    <span class="badge bg-light text-dark me-2">Sentiment</span>
+                    <span class="badge bg-light text-dark">Entity Extraction</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-4">
+
+        <div class="row">
+            <!-- Configuration Sidebar -->
+            <div class="col-md-3">
+                <div class="config-card card mb-4 fade-in-up">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-cogs me-2"></i> AI Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Task Selection -->
+                        <h6 class="fw-bold mb-3"><i class="fas fa-tasks me-2"></i>AI Tasks</h6>
+                        <div class="mb-4">
+                            <div class="task-label" data-task="summarization">
+                                <input class="task-checkbox" type="checkbox" id="summarization" checked>
+                                <i class="fas fa-compress-alt me-2"></i>
+                                <span>Smart Summarization</span>
+                            </div>
+                            <div class="task-label" data-task="generation">
+                                <input class="task-checkbox" type="checkbox" id="generation">
+                                <i class="fas fa-pen-fancy me-2"></i>
+                                <span>Text Generation</span>
+                            </div>
+                            <div class="task-label" data-task="translation">
+                                <input class="task-checkbox" type="checkbox" id="translation">
+                                <i class="fas fa-language me-2"></i>
+                                <span>Multi-Language Translation</span>
+                            </div>
+                            <div class="task-label" data-task="sentiment">
+                                <input class="task-checkbox" type="checkbox" id="sentiment" checked>
+                                <i class="fas fa-smile me-2"></i>
+                                <span>Sentiment Analysis</span>
+                            </div>
+                            <div class="task-label" data-task="entity">
+                                <input class="task-checkbox" type="checkbox" id="entity" checked>
+                                <i class="fas fa-tags me-2"></i>
+                                <span>Entity Recognition</span>
+                            </div>
+                        </div>
+
+                        <!-- Confidence Thresholds -->
+                        <h6 class="fw-bold mb-3"><i class="fas fa-sliders-h me-2"></i>AI Confidence</h6>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Summarization</label>
+                                <span class="confidence-value" id="sum-value">0.70</span>
+                            </div>
+                            <input type="range" class="form-range confidence-slider" id="sum-threshold" min="0" max="1" step="0.05" value="0.70">
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Generation</label>
+                                <span class="confidence-value" id="gen-value">0.60</span>
+                            </div>
+                            <input type="range" class="form-range confidence-slider" id="gen-threshold" min="0" max="1" step="0.05" value="0.60">
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Translation</label>
+                                <span class="confidence-value" id="trans-value">0.80</span>
+                            </div>
+                            <input type="range" class="form-range confidence-slider" id="trans-threshold" min="0" max="1" step="0.05" value="0.80">
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Sentiment</label>
+                                <span class="confidence-value" id="sent-value">0.75</span>
+                            </div>
+                            <input type="range" class="form-range confidence-slider" id="sent-threshold" min="0" max="1" step="0.05" value="0.75">
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Entity</label>
+                                <span class="confidence-value" id="ent-value">0.70</span>
+                            </div>
+                            <input type="range" class="form-range confidence-slider" id="ent-threshold" min="0" max="1" step="0.05" value="0.70">
+                        </div>
+
+                        <!-- Translation Language -->
+                        <div id="translation-settings">
+                            <h6 class="fw-bold mb-3"><i class="fas fa-globe me-2"></i>Target Language</h6>
+                            <select class="form-select language-select mb-3" id="target-language">
+                                <optgroup label="🇪🇺 European Languages">
+                                    <option value="es">🇪🇸 Spanish (Español)</option>
+                                    <option value="fr">🇫🇷 French (Français)</option>
+                                    <option value="de">🇩🇪 German (Deutsch)</option>
+                                    <option value="it">🇮🇹 Italian (Italiano)</option>
+                                    <option value="pt">🇵🇹 Portuguese (Português)</option>
+                                    <option value="ru">🇷🇺 Russian (Русский)</option>
+                                </optgroup>
+                                <optgroup label="🌏 Asian Languages">
+                                    <option value="zh">🇨🇳 Chinese (中文)</option>
+                                    <option value="ja">🇯🇵 Japanese (日本語)</option>
+                                    <option value="ko">🇰🇷 Korean (한국어)</option>
+                                    <option value="hi">🇮🇳 Hindi (हिन्दी)</option>
+                                    <option value="ar">🇸🇦 Arabic (العربية)</option>
+                                </optgroup>
+                            </select>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle text-primary"></i> 
+                                AI-powered translation with high accuracy
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9">
+                <!-- Input Section -->
+                <div class="input-card card mb-4 fade-in-up">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-edit me-2"></i> Text Input</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea 
+                            class="form-control input-textarea mb-4" 
+                            id="input-text" 
+                            rows="8" 
+                            placeholder="✨ Enter your text here for AI-powered analysis and processing..."
+                        ></textarea>
+                        <div class="text-center">
+                            <button 
+                                class="btn process-btn pulse" 
+                                id="process-btn"
+                                onclick="processText()"
+                            >
+                                <i class="fas fa-magic me-2"></i> Analyze with AI
+                            </button>
+                        </div>
+                        <div class="processing-indicator" id="processing-indicator">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <div class="spinner-border spinner-border-sm me-3" role="status"></div>
+                                <div>
+                                    <div class="fw-bold">AI Processing in Progress</div>
+                                    <small>Running intelligent model fallbacks...</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="results-section" style="display: none;" class="fade-in-up">
+                    <!-- Navigation Tabs -->
+                    <ul class="nav nav-tabs" id="results-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#results-tab">
+                                <i class="fas fa-brain me-2"></i> AI Results
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#metrics-tab">
+                                <i class="fas fa-chart-line me-2"></i> Analytics
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#logs-tab">
+                                <i class="fas fa-code me-2"></i> Processing Logs
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- Results Tab -->
+                        <div class="tab-pane fade show active" id="results-tab">
+                            <div id="task-results"></div>
+                        </div>
+
+                        <!-- Metrics Tab -->
+                        <div class="tab-pane fade" id="metrics-tab">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card metrics-card">
+                                        <div class="card-body text-center">
+                                            <h5>Confidence Scores</h5>
+                                            <canvas id="confidence-chart" width="400" height="300"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5>Processing Times</h5>
+                                            <canvas id="timing-chart" width="400" height="300"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5>Summary Metrics</h5>
+                                            <div class="table-responsive">
+                                                <table class="table table-striped" id="metrics-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Task</th>
+                                                            <th>Model Used</th>
+                                                            <th>Confidence</th>
+                                                            <th>Processing Time (s)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="metrics-tbody">
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Logs Tab -->
+                        <div class="tab-pane fade" id="logs-tab">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Processing Decision Logs</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="logs-container">
+                                        <p class="text-muted">No processing logs available. Process some text to see decision logs.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize slider event listeners
+            const sliders = ['sum', 'gen', 'trans', 'sent', 'ent'];
+            sliders.forEach(prefix => {
+                const slider = document.getElementById(`${prefix}-threshold`);
+                const value = document.getElementById(`${prefix}-value`);
+                slider.addEventListener('input', function() {
+                    value.textContent = parseFloat(this.value).toFixed(2);
+                });
+            });
+
+            // Interactive task labels
+            document.querySelectorAll('.task-label').forEach(label => {
+                const checkbox = label.querySelector('input[type="checkbox"]');
+                
+                label.addEventListener('click', function(e) {
+                    if (e.target !== checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                        updateTaskLabel(label, checkbox.checked);
+                    }
+                });
+                
+                checkbox.addEventListener('change', function() {
+                    updateTaskLabel(label, this.checked);
+                });
+                
+                // Initialize state
+                updateTaskLabel(label, checkbox.checked);
+            });
+            
+            // Add floating animation to cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in-up');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+        
+        function updateTaskLabel(label, isChecked) {
+            if (isChecked) {
+                label.classList.add('active');
+            } else {
+                label.classList.remove('active');
+            }
+        }
+
+        async function processText() {
+            const text = document.getElementById('input-text').value.trim();
+            if (!text) {
+                alert('Please enter some text to process.');
+                return;
+            }
+
+            // Show processing indicator
+            document.getElementById('processing-indicator').style.display = 'block';
+            document.getElementById('process-btn').disabled = true;
+
+            // Collect form data
+            const tasks = {
+                'Summarization': document.getElementById('summarization').checked,
+                'Text Generation': document.getElementById('generation').checked,
+                'Translation': document.getElementById('translation').checked,
+                'Sentiment Analysis': document.getElementById('sentiment').checked,
+                'Entity Extraction': document.getElementById('entity').checked
+            };
+
+            const thresholds = {
+                'summarization': parseFloat(document.getElementById('sum-threshold').value),
+                'generation': parseFloat(document.getElementById('gen-threshold').value),
+                'translation': parseFloat(document.getElementById('trans-threshold').value),
+                'sentiment': parseFloat(document.getElementById('sent-threshold').value),
+                'entity': parseFloat(document.getElementById('ent-threshold').value)
+            };
+
+            const targetLanguage = document.getElementById('target-language').value;
+
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        tasks: tasks,
+                        thresholds: thresholds,
+                        target_language: targetLanguage
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data.results, data.processing_times, data.logs);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error processing text: ' + error.message);
+            } finally {
+                // Hide processing indicator
+                document.getElementById('processing-indicator').style.display = 'none';
+                document.getElementById('process-btn').disabled = false;
+            }
+        }
+
+        function displayResults(results, processingTimes, logs) {
+            // Show results section
+            document.getElementById('results-section').style.display = 'block';
+
+            // Display task results
+            displayTaskResults(results);
+
+            // Display metrics
+            displayMetrics(results, processingTimes);
+
+            // Display logs
+            displayLogs(logs);
+        }
+
+        function displayTaskResults(results) {
+            const container = document.getElementById('task-results');
+            container.innerHTML = '';
+
+            for (const [taskName, result] of Object.entries(results)) {
+                const taskCard = createTaskResultCard(taskName, result);
+                container.appendChild(taskCard);
+            }
+        }
+
+        function createTaskResultCard(taskName, result) {
+            const card = document.createElement('div');
+            card.className = 'card task-card mb-3 fade-in-up';
+
+            const icon = getTaskIcon(taskName);
+            const statusIcon = result.success ? 'fas fa-check-circle' : 'fas fa-times-circle';
+
+            let contentHtml = '';
+            if (result.success) {
+                contentHtml = generateTaskContent(taskName, result);
+            } else {
+                contentHtml = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Processing failed: ${result.error || 'Unknown error'}</div>`;
+            }
+
+            card.innerHTML = `
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="${icon} me-2"></i> ${taskName}
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        ${result.success ? `<span class="confidence-badge me-2">${result.confidence.toFixed(3)}</span>` : ''}
+                        <span class="text-white">
+                            <i class="${statusIcon} me-1"></i>
+                            ${result.success ? result.model_used : 'Failed'}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    ${contentHtml}
+                </div>
+            `;
+
+            return card;
+        }
+
+        function generateTaskContent(taskName, result) {
+            switch (taskName) {
+                case 'Summarization':
+                    return `
+                        <div class="mb-3">
+                            <strong>Summary:</strong>
+                            <p class="mt-2">${result.output}</p>
+                        </div>
+                        ${result.rouge_score ? `<div><strong>ROUGE Score:</strong> ${result.rouge_score.toFixed(3)}</div>` : ''}
+                    `;
+
+                case 'Text Generation':
+                    return `
+                        <div class="mb-3">
+                            <strong>Generated Text:</strong>
+                            <p class="mt-2">${result.output}</p>
+                        </div>
+                        ${result.perplexity ? `<div><strong>Perplexity:</strong> ${result.perplexity.toFixed(3)}</div>` : ''}
+                    `;
+
+                case 'Translation':
+                    return `
+                        <div class="mb-3">
+                            <strong>Translated Text:</strong>
+                            <p class="mt-2">${result.output}</p>
+                        </div>
+                        ${result.bleu_score ? `<div><strong>BLEU Score:</strong> ${result.bleu_score.toFixed(3)}</div>` : ''}
+                    `;
+
+                case 'Sentiment Analysis':
+                    const sentiment = result.output.label;
+                    const score = result.output.score;
+                    const sentimentClass = sentiment === 'POSITIVE' ? 'sentiment-positive' : 
+                                         sentiment === 'NEGATIVE' ? 'sentiment-negative' : 'sentiment-neutral';
+                    
+                    return `
+                        <div class="mb-3">
+                            <strong>Sentiment:</strong> 
+                            <span class="${sentimentClass} fw-bold">${sentiment}</span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Score:</strong> ${score.toFixed(3)}
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar ${sentiment === 'POSITIVE' ? 'bg-success' : sentiment === 'NEGATIVE' ? 'bg-danger' : 'bg-warning'}" 
+                                 style="width: ${score * 100}%"></div>
+                        </div>
+                    `;
+
+                case 'Entity Extraction':
+                    if (result.output && result.output.length > 0) {
+                        const entitiesHtml = result.output.map(entity => 
+                            `<span class="badge entity-badge bg-secondary">${entity.text} (${entity.label})</span>`
+                        ).join(' ');
+                        
+                        return `
+                            <div class="mb-3">
+                                <strong>Entities Found:</strong>
+                                <div class="mt-2">${entitiesHtml}</div>
+                            </div>
+                            ${result.f1_score ? `<div><strong>F1 Score:</strong> ${result.f1_score.toFixed(3)}</div>` : ''}
+                        `;
+                    } else {
+                        return '<div class="alert alert-info">No entities detected in the text.</div>';
+                    }
+
+                default:
+                    return `<p>${JSON.stringify(result.output)}</p>`;
+            }
+        }
+
+        function getTaskIcon(taskName) {
+            const icons = {
+                'Summarization': 'fas fa-compress-alt',
+                'Text Generation': 'fas fa-pen-fancy',
+                'Translation': 'fas fa-language',
+                'Sentiment Analysis': 'fas fa-smile',
+                'Entity Extraction': 'fas fa-tags'
+            };
+            return icons[taskName] || 'fas fa-cog';
+        }
+
+        function displayMetrics(results, processingTimes) {
+            // Update metrics table
+            const tbody = document.getElementById('metrics-tbody');
+            tbody.innerHTML = '';
+
+            for (const [taskName, result] of Object.entries(results)) {
+                if (result.success) {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${taskName}</td>
+                        <td>${result.model_used}</td>
+                        <td>${result.confidence.toFixed(3)}</td>
+                        <td>${processingTimes[taskName].toFixed(3)}</td>
+                    `;
+                }
+            }
+
+            // Update charts
+            updateConfidenceChart(results);
+            updateTimingChart(processingTimes);
+        }
+
+        function updateConfidenceChart(results) {
+            const ctx = document.getElementById('confidence-chart').getContext('2d');
+            
+            const labels = [];
+            const confidences = [];
+            const models = [];
+
+            for (const [taskName, result] of Object.entries(results)) {
+                if (result.success) {
+                    labels.push(taskName);
+                    confidences.push(result.confidence);
+                    models.push(result.model_used);
+                }
+            }
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Confidence',
+                        data: confidences,
+                        backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: 'white'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTimingChart(processingTimes) {
+            const ctx = document.getElementById('timing-chart').getContext('2d');
+            
+            const labels = Object.keys(processingTimes);
+            const times = Object.values(processingTimes);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Processing Time (s)',
+                        data: times,
+                        backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayLogs(logs) {
+            const container = document.getElementById('logs-container');
+            
+            if (logs && logs.length > 0) {
+                container.innerHTML = logs.map(log => {
+                    const levelClass = `log-${log.level.toLowerCase()}`;
+                    return `
+                        <div class="log-entry ${levelClass} p-2 mb-2 border-start">
+                            <small class="text-muted">${log.timestamp}</small>
+                            <strong>${log.task}:</strong> ${log.message}
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                container.innerHTML = '<p class="text-muted">No processing logs available.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
